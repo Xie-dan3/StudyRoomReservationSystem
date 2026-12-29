@@ -1,0 +1,6 @@
+ADMIN|Ahmad Faizal|ADM001|faizal@umpsa.edu.my|ahmad_admin|admin123
+ADMIN|Siti Aminah|ADM002|siti.aminah@umpsa.edu.my|siti_admin|admin456
+ADMIN|Rajesh Kumar|ADM003|rajesh.k@umpsa.edu.my|rajesh_admin|admin789
+STUDENT|Ali Ahmad|STU001|ali.ahmad@student.edu.my|ali|1234
+STUDENT|Nurul Huda|STU002|nurul.huda@student.edu.my|nurul|pass123
+STUDENT|Jason Tan|STU003|jason.tan@student.edu.my|jason|tan99

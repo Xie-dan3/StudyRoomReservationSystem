@@ -1,0 +1,423 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package studyroomreservationsystem;
+
+import java.time.LocalDate;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+/**
+ *
+ * @author User
+ */
+public class StudentDashboardFrame extends javax.swing.JFrame {
+    
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(StudentDashboardFrame.class.getName());
+
+    /**
+     * Creates new form StudentDashboardFrame
+     */
+    private final StudyRoomReservationSystem system;
+    private final Student student;
+    private DefaultTableModel mdlAvailableRooms;
+    private DefaultTableModel mdlMyReservations;
+    private List<Reservation> currentStudentReservations;
+
+    public StudentDashboardFrame() {
+        this(new StudyRoomReservationSystem(), null);
+    }
+
+    public StudentDashboardFrame(StudyRoomReservationSystem system, Student student) {
+        this.system = system;
+        this.student = student;
+        initComponents();
+        setLocationRelativeTo(null);
+        setupTables();
+        if (student != null) {
+            setTitle("Student Dashboard - " + student.getName());
+            lblWelcome.setText("STUDENT DASHBOARD  |  Welcome, " + student.getName() + " (" + student.getStudentID() + ")");
+        }
+        lblSlotsInfo.setText("Date: " + LocalDate.now() + "   |   Standard Time Slots: "
+                + String.join("  |  ", StudyRoomReservationSystem.STANDARD_TIME_SLOTS));
+        refreshData();
+    }
+
+    private void setupTables() {
+        mdlAvailableRooms = new DefaultTableModel(
+                new String[]{"Room ID", "Room Type", "Capacity", "Status", "Base Facilities", "Extra Details"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+        };
+        tblAvailableRooms.setModel(mdlAvailableRooms);
+        tblAvailableRooms.setRowHeight(24);
+
+        mdlMyReservations = new DefaultTableModel(
+                new String[]{"Reservation ID", "Room", "Room Type", "Date", "Time Slot", "Extra Equipment", "Status"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+        };
+        tblMyReservations.setModel(mdlMyReservations);
+        tblMyReservations.setRowHeight(24);
+        tblMyReservations.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    }
+
+    public void refreshData() {
+        // Tab 1: Load Available Rooms
+        mdlAvailableRooms.setRowCount(0);
+        for (StudyRoom r : system.retrieveAvailableRooms()) {
+            String extra = "-";
+            if (r instanceof SpecializedRoom) {
+                extra = "Requestable: " + ((SpecializedRoom) r).getAvailableEquipment();
+            } else if (r instanceof LabRoom) {
+                LabRoom lr = (LabRoom) r;
+                extra = lr.getBuiltInEquipment() + " | PCs: " + lr.getPcCount();
+            }
+            mdlAvailableRooms.addRow(new Object[]{
+                r.getRoomID(), r.getRoomType(), r.getCapacity(),
+                r.isAvailable() ? "Available" : "Unavailable",
+                r.getFacilities(), extra
+            });
+        }
+
+        // Tab 2: Load Student Reservations
+        mdlMyReservations.setRowCount(0);
+        txaReservationDetails.setText("");
+        if (student != null) {
+            currentStudentReservations = system.retrieveStudentReservations(student.getStudentID());
+            for (Reservation res : currentStudentReservations) {
+                String displayID = "Rejected Approval".equalsIgnoreCase(res.getStatus())
+                        ? "N/A (Rejected)"
+                        : res.getReservationID();
+                mdlMyReservations.addRow(new Object[]{
+                    displayID, res.getRoom().getRoomID(), res.getRoom().getRoomType(),
+                    res.getDate(), res.getTimeSlot(), res.getExtraEquipment(), res.getStatus()
+                });
+            }
+        }
+    }
+
+    private void showSelectedReservationDetails() {
+        int row = tblMyReservations.getSelectedRow();
+        if (row >= 0 && currentStudentReservations != null && row < currentStudentReservations.size()) {
+            Reservation res = currentStudentReservations.get(row);
+            String prefix = "Rejected Approval".equalsIgnoreCase(res.getStatus())
+                    ? "*** RESERVATION REJECTED ***\n"
+                    : "";
+            txaReservationDetails.setText(prefix + res.getDisplayDetails());
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        pnlHeader = new javax.swing.JPanel();
+        lblWelcome = new javax.swing.JLabel();
+        lblSlotsInfo = new javax.swing.JLabel();
+        btnLogout = new javax.swing.JButton();
+        tabStudent = new javax.swing.JTabbedPane();
+        pnlAvailableTab = new javax.swing.JPanel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tblAvailableRooms = new javax.swing.JTable();
+        pnlMyResTab = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblMyReservations = new javax.swing.JTable();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        txaReservationDetails = new javax.swing.JTextArea();
+        btnMakeReservation = new javax.swing.JButton();
+        btnCancelReservation = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Student Dashboard");
+        setMaximumSize(new java.awt.Dimension(860, 540));
+        setPreferredSize(new java.awt.Dimension(860, 540));
+        setResizable(false);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent evt) {
+                formWindowClosing(evt);
+            }
+        });
+
+        pnlHeader.setBackground(new java.awt.Color(0, 102, 102));
+
+        lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
+        lblWelcome.setForeground(new java.awt.Color(255, 255, 255));
+        lblWelcome.setText("STUDENT DASHBOARD");
+
+        lblSlotsInfo.setForeground(new java.awt.Color(220, 230, 245));
+        lblSlotsInfo.setText("Time Slots");
+
+        btnLogout.setText("Logout");
+        btnLogout.addActionListener(this::btnLogoutActionPerformed);
+
+        javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
+        pnlHeader.setLayout(pnlHeaderLayout);
+        pnlHeaderLayout.setHorizontalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addGap(17, 17, 17)
+                .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblSlotsInfo)
+                    .addComponent(lblWelcome))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnLogout)
+                .addGap(20, 20, 20))
+        );
+        pnlHeaderLayout.setVerticalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlHeaderLayout.createSequentialGroup()
+                        .addGap(14, 14, 14)
+                        .addComponent(lblWelcome)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblSlotsInfo))
+                    .addGroup(pnlHeaderLayout.createSequentialGroup()
+                        .addGap(24, 24, 24)
+                        .addComponent(btnLogout)))
+                .addContainerGap(12, Short.MAX_VALUE))
+        );
+
+        tblAvailableRooms.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane2.setViewportView(tblAvailableRooms);
+
+        javax.swing.GroupLayout pnlAvailableTabLayout = new javax.swing.GroupLayout(pnlAvailableTab);
+        pnlAvailableTab.setLayout(pnlAvailableTabLayout);
+        pnlAvailableTabLayout.setHorizontalGroup(
+            pnlAvailableTabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAvailableTabLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 851, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        pnlAvailableTabLayout.setVerticalGroup(
+            pnlAvailableTabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAvailableTabLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(9, Short.MAX_VALUE))
+        );
+
+        tabStudent.addTab("Available Study Rooms", pnlAvailableTab);
+
+        tblMyReservations.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tblMyReservations.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblMyReservationsMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tblMyReservations);
+
+        txaReservationDetails.setEditable(false);
+        txaReservationDetails.setColumns(20);
+        txaReservationDetails.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        txaReservationDetails.setRows(5);
+        txaReservationDetails.setBorder(javax.swing.BorderFactory.createTitledBorder("Selected Reservation Details"));
+        jScrollPane3.setViewportView(txaReservationDetails);
+
+        javax.swing.GroupLayout pnlMyResTabLayout = new javax.swing.GroupLayout(pnlMyResTab);
+        pnlMyResTab.setLayout(pnlMyResTabLayout);
+        pnlMyResTabLayout.setHorizontalGroup(
+            pnlMyResTabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlMyResTabLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pnlMyResTabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 851, Short.MAX_VALUE)
+                    .addGroup(pnlMyResTabLayout.createSequentialGroup()
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 450, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addContainerGap())
+        );
+        pnlMyResTabLayout.setVerticalGroup(
+            pnlMyResTabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlMyResTabLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+
+        tabStudent.addTab("My Reservations", pnlMyResTab);
+
+        btnMakeReservation.setText("Make Room Reservation");
+        btnMakeReservation.addActionListener(this::btnMakeReservationActionPerformed);
+
+        btnCancelReservation.setText("Cancel Selected Reservation");
+        btnCancelReservation.addActionListener(this::btnCancelReservationActionPerformed);
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(this::btnRefreshActionPerformed);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(tabStudent)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(btnCancelReservation)
+                .addGap(35, 35, 35)
+                .addComponent(btnRefresh)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnMakeReservation)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(tabStudent, javax.swing.GroupLayout.PREFERRED_SIZE, 380, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnRefresh)
+                    .addComponent(btnCancelReservation)
+                    .addComponent(btnMakeReservation))
+                .addContainerGap(23, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        refreshData();
+        JOptionPane.showMessageDialog(this, "Room and reservation lists refreshed.",
+                "Refreshed", JOptionPane.INFORMATION_MESSAGE);
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
+        system.saveAllData();
+    }//GEN-LAST:event_formWindowClosing
+
+    private void tblMyReservationsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblMyReservationsMouseClicked
+        showSelectedReservationDetails();
+    }//GEN-LAST:event_tblMyReservationsMouseClicked
+
+    private void btnMakeReservationActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMakeReservationActionPerformed
+        new MakeReservationFrame(system, student, this).setVisible(true);
+    }//GEN-LAST:event_btnMakeReservationActionPerformed
+
+    private void btnCancelReservationActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelReservationActionPerformed
+        
+        tabStudent.setSelectedIndex(1);
+        int row = tblMyReservations.getSelectedRow();
+        if (row < 0 || currentStudentReservations == null || row >= currentStudentReservations.size()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select an active reservation from the 'My Reservations' tab first.",
+                    "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Reservation selected = currentStudentReservations.get(row);
+        if (!selected.isActive()) {
+            JOptionPane.showMessageDialog(this,
+                    "Only Pending or Approved reservations can be cancelled.",
+                    "Cannot Cancel", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Confirm cancellation of reservation " + selected.getReservationID()
+                        + " (" + selected.getRoom().getRoomID() + ")?",
+                "Confirm Cancellation", JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            if (system.cancelReservation(selected.getReservationID())) {
+                JOptionPane.showMessageDialog(this, "Reservation cancelled successfully.",
+                        "Cancelled", JOptionPane.INFORMATION_MESSAGE);
+                refreshData();
+            } else {
+                JOptionPane.showMessageDialog(this, "Could not cancel reservation.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnCancelReservationActionPerformed
+
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to logout?",
+                "Logout", JOptionPane.YES_NO_OPTION);
+        if (confirm == JOptionPane.YES_OPTION) {
+            new LoginFrame(system).setVisible(true);
+            this.dispose();
+        }
+    }//GEN-LAST:event_btnLogoutActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new StudentDashboardFrame().setVisible(true));
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCancelReservation;
+    private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnMakeReservation;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JLabel lblSlotsInfo;
+    private javax.swing.JLabel lblWelcome;
+    private javax.swing.JPanel pnlAvailableTab;
+    private javax.swing.JPanel pnlHeader;
+    private javax.swing.JPanel pnlMyResTab;
+    private javax.swing.JTabbedPane tabStudent;
+    private javax.swing.JTable tblAvailableRooms;
+    private javax.swing.JTable tblMyReservations;
+    private javax.swing.JTextArea txaReservationDetails;
+    // End of variables declaration//GEN-END:variables
+}

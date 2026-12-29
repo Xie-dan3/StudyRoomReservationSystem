@@ -1,0 +1,4 @@
+EQ01|Projector|1
+EQ02|Smart TV|2
+EQ03|PA System|1
+

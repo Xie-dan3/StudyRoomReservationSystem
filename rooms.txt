@@ -1,0 +1,9 @@
+BASIC|BR01|4|Chairs, Tables, Air-Cond, Whiteboard|false
+BASIC|BR02|6|Chairs, Tables, Air-Cond, Whiteboard|true
+BASIC|BR03|4|Chairs, Tables, Air-Cond, Whiteboard, Power Outlets|true
+SPECIALIZED|SR01|8|Chairs, Tables, Air-Cond, Whiteboard|false|EQ01:Projector:true;EQ02:Smart TV:true
+SPECIALIZED|SR02|10|Chairs, Tables, Air-Cond, Whiteboard|true|
+SPECIALIZED|SR03|12|Chairs, Tables, Air-Cond, Whiteboard, Conference Table|true|
+LAB|LR01|20|Chairs, Tables, Air-Cond, Whiteboard|false|20|PA System, Projector
+LAB|LR02|25|Chairs, Tables, Air-Cond, Whiteboard|true|25|PA System, Projector
+LAB|LR03|30|Chairs, Tables, Air-Cond, Whiteboard|true|30|PA System, Projector, Smart Board
